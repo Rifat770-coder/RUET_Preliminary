@@ -5,6 +5,22 @@ import { RuleTree } from '../components/RuleTree';
 export function RulesCompilerPage({ selectedSession }: { selectedSession: string }) {
   const { data, isLoading, isError, error, refetch } = useRuleset(selectedSession);
 
+  if (!selectedSession) {
+    return (
+      <section aria-labelledby="rules-heading">
+        <div className="page-header">
+          <div>
+            <h1 id="rules-heading" className="page-title">Rules and compiler</h1>
+            <p className="page-subtitle">Active ruleset, English text, and canonical compiled AST</p>
+          </div>
+        </div>
+        <EmptyState
+          title="No sessions recorded on this server yet"
+          description="Send a SESSION_START event to POST /decide or open Replay lab and click Run all to inspect compiled rulesets live."
+        />
+      </section>
+    );
+  }
   if (isLoading) return <LoadingState rows={5} label="Loading active ruleset" />;
   if (isError || !data) {
     return (

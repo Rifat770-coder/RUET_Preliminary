@@ -17,9 +17,9 @@ function ShellRouter() {
   const overviewQ = useOverview();
   const sessionsQ = useSessions();
 
-  const sessionIds = sessionsQ.data?.map((s) => s.sessionId) ?? ['S-014'];
+  const sessionIds = sessionsQ.data?.map((s) => s.sessionId) ?? (mode === 'demo' ? ['S-014'] : []);
   const [selectedSession, setSelectedSession] = useState('S-014');
-  const activeSession = sessionIds.includes(selectedSession) ? selectedSession : sessionIds[0] ?? 'S-014';
+  const activeSession = sessionIds.includes(selectedSession) ? selectedSession : (sessionIds[0] ?? '');
 
   const connected = healthQ.isSuccess && healthQ.data.status === 'ok';
   const overview = overviewQ.data;

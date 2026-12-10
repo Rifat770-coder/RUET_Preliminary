@@ -64,12 +64,17 @@ export function TopBar({
           value={selectedSession}
           onChange={(e) => onSelectSession(e.target.value)}
           aria-label="Selected session"
+          disabled={sessions.length === 0}
         >
-          {sessions.map((sid) => (
-            <option key={sid} value={sid}>
-              {sid}
-            </option>
-          ))}
+          {sessions.length === 0 ? (
+            <option value="">No sessions yet</option>
+          ) : (
+            sessions.map((sid) => (
+              <option key={sid} value={sid}>
+                {sid}
+              </option>
+            ))
+          )}
         </select>
 
         <Link to="/diagnostics" className="top-bar-meta" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>

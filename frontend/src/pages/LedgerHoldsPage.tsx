@@ -4,6 +4,22 @@ import { EmptyState, ErrorState, LoadingState, StatusBadge } from '../components
 export function LedgerHoldsPage({ selectedSession }: { selectedSession: string }) {
   const { data, isLoading, isError, error, refetch } = useLedger(selectedSession);
 
+  if (!selectedSession) {
+    return (
+      <section aria-labelledby="ledger-heading">
+        <div className="page-header">
+          <div>
+            <h1 id="ledger-heading" className="page-title">Ledger and holds</h1>
+            <p className="page-subtitle">Account balances, reservations, freezes, and analyst verdicts</p>
+          </div>
+        </div>
+        <EmptyState
+          title="No sessions recorded on this server yet"
+          description="Send a SESSION_START event to POST /decide or open Replay lab and click Run all to inspect live account balances and holds."
+        />
+      </section>
+    );
+  }
   if (isLoading) return <LoadingState rows={5} label="Loading ledger and holds" />;
   if (isError || !data) {
     return (

@@ -40,10 +40,16 @@ async function fetchJson<T>(baseUrl: string, path: string): Promise<T> {
       parsed && typeof parsed === 'object' && 'error' in parsed && typeof (parsed as { error: unknown }).error === 'string'
         ? (parsed as { error: string }).error
         : `HTTP_${res.status}`;
+    const detail =
+      parsed && typeof parsed === 'object' && 'detail' in parsed && typeof (parsed as { detail: unknown }).detail === 'string'
+        ? (parsed as { detail: string }).detail
+        : null;
     const msg =
-      res.status === 404 && path.startsWith('/api/admin')
-        ? `Backend does not expose ${path} (404). The official Night Watch server exposes GET /health and POST /decide; switch to Demo data to inspect simulated ops views or use Replay lab against live /decide.`
-        : `Request to ${path} failed with HTTP ${res.status} (${errCode}).`;
+      detail
+        ? `${detail} (${path}, HTTP ${res.status})`
+        : res.status === 404 && path.startsWith('/api/admin')
+          ? `Resource ${path} not found (404). If the backend has no sessions yet, run Replay lab or send SESSION_START to POST /decide.`
+          : `Request to ${path} failed with HTTP ${res.status} (${errCode}).`;
     throw new ApiRequestError(path, res.status, errCode, msg);
   }
 
