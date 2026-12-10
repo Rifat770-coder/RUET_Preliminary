@@ -22,5 +22,9 @@ class SessionRegistry:
             self._sessions[session.session_id] = session
             return True
 
+    def all_sessions(self) -> list[Session]:
+        with self._lock:
+            return list(self._sessions.values())
+
     def __len__(self) -> int:
         return len(self._sessions)

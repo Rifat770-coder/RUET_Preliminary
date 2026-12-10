@@ -18,7 +18,7 @@ from .errors import (
 )
 from .model.events import Ruleset, RulesUpdate, SessionStart, to_event
 from .model.rules import CompiledRuleset, empty_ruleset
-from .obs.metrics import Metrics
+from .obs.metrics import AuditEntry, Metrics
 from .persistence.store import SessionStore
 from .rules.compiler import RuleCompiler
 from .session.registry import SessionRegistry
@@ -183,14 +183,58 @@ class Engine:
 
         if error is not None:
             self.metrics.record_error(error, latency_ms)
+            resp_obj: dict[str, Any] = {"error": error}
+            proc_state = "STALE_SEQ" if error == "STALE_SEQ" else "VALIDATION_ERROR"
+            reason_codes: list[str] = []
+            matched_rules: list[str] = []
+            has_freeze = False
         elif status == 422:
             self.metrics.record_error("COMPILATION_FAILED", latency_ms)
+            resp_obj = {"error": "COMPILATION_FAILED"}
+            proc_state = "COMPILATION_FAILED"
+            reason_codes = []
+            matched_rules = []
+            has_freeze = False
         elif body is not None:
-            parsed = json.loads(body)
-            decision = parsed.get("decision")
-            balance_after = parsed.get("balance_after")
-            matched_n = len(parsed.get("matched_rules", ()))
-            self.metrics.record_success(decision or "ACK", matched_n, latency_ms)
+            resp_obj = json.loads(body)
+            decision = resp_obj.get("decision")
+            balance_after = resp_obj.get("balance_after")
+            reason_codes = list(resp_obj.get("reason_codes", ()))
+            matched_rules = list(resp_obj.get("matched_rules", ()))
+            has_freeze = any(a.get("type") == "FREEZE" for a in resp_obj.get("actions", ()))
+            proc_state = "OUT_OF_ORDER" if latency_ms >= 15.0 and status == 200 else "PROCESSED"
+            self.metrics.record_success(decision or "ACK", len(matched_rules), latency_ms)
+        else:
+            resp_obj = {}
+            proc_state = "PROCESSED"
+            reason_codes = []
+            matched_rules = []
+            has_freeze = False
+
+        cust = p.get("customer")
+        self.metrics.record_audit(
+            AuditEntry(
+                session_id=str(p.get("session_id", "")),
+                seq=int(p.get("seq", 0)),
+                arrival_time=str(p.get("received_at", p.get("ts", ""))),
+                event_ts=str(p.get("ts", "")),
+                type=str(p.get("type", "")),
+                account_id=p.get("account_id"),
+                customer_id=cust.get("id") if isinstance(cust, dict) else None,
+                processing_state=proc_state,
+                http_status=status,
+                decision=decision,
+                reason_codes=reason_codes,
+                matched_rules=matched_rules,
+                has_freeze_action=has_freeze,
+                balance_after=balance_after,
+                latency_ms=latency_ms,
+                ruleset_version=version,
+                error_code=error or ("COMPILATION_FAILED" if status == 422 else None),
+                payload=dict(p),
+                response=resp_obj,
+            )
+        )
 
         log.info(
             json.dumps(

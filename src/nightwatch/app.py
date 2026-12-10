@@ -8,6 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from .admin import build_admin_router
 from .engine import Engine as RealEngine
 from .errors import ApiError
 from .validation.parse import parse_body
@@ -48,6 +49,8 @@ def create_app(engine: EngineLike | None = None) -> FastAPI:
         event = validate_event(parse_body(raw))
         status, body = await request.app.state.engine.handle(event)
         return Response(content=body, status_code=status, media_type="application/json")
+
+    app.include_router(build_admin_router())
 
     return app
 
