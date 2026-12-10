@@ -1,0 +1,54 @@
+:root {
+  /* Surfaces — midnight bank operations room */
+  --bg-canvas: #07111f;
+  --bg-panel: #0d1b2a;
+  --bg-raised: #12263a;
+  --bg-subtle: #0a1624;
+  --bg-hover: #152c44;
+  --border-hairline: #20394f;
+  --border-strong: #2e4e6b;
+
+  /* Text */
+  --text-primary: #e8f0f7;
+  --text-secondary: #b6c7d6;
+  --text-muted: #8ea5b8;
+
+  /* Semantic accents — never decorative */
+  --accent-signal: #ff9f43;
+  --status-healthy: #59d9e8;
+  --status-risk: #f06a6a;
+  --status-hold: #a78bfa;
+  --status-neutral: #7b93a8;
+
+  /* Tinted badge backgrounds */
+  --tint-signal: rgba(255, 159, 67, 0.14);
+  --tint-healthy: rgba(89, 217, 232, 0.14);
+  --tint-risk: rgba(240, 106, 106, 0.15);
+  --tint-hold: rgba(167, 139, 250, 0.15);
+  --tint-neutral: rgba(123, 147, 168, 0.14);
+
+  /* Typography */
+  --font-ui: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-xs: 11px;
+  --text-sm: 12.5px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+
+  /* Spacing & Layout */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  --rail-width: 216px;
+  --topbar-height: 44px;
+  --signal-height: 32px;
+  --row-height: 36px;
+  --drawer-width: 480px;
+}
